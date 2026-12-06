@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#02040b">
+<title>ShirtX — Control Panel</title>
+<style>
+:root{--bg:#02040b;--panel:#050914;--blue:#087ed5;--blue2:#159fff;--cyan:#42baff;--muted:#52627e;--text:#e7efff;--line:#0b1930;--glow:0 0 18px #078de955}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+body{min-height:100vh;background:radial-gradient(ellipse at 48% 35%,#06132955 0,transparent 52%),#02040b;overflow-x:hidden}
+.shell{width:min(100%,980px);min-height:100vh;margin:auto;display:flex;position:relative}
+.rail{width:112px;flex:0 0 112px;display:flex;flex-direction:column;align-items:center;padding:44px 0 25px;gap:15px;background:linear-gradient(90deg,#02050d,#030713aa);border-right:1px solid #0b1e38}
+.nav{width:60px;height:60px;border:1px solid #091a32;border-radius:15px;background:#040a16;color:#23476f;display:grid;place-items:center;font-size:27px;cursor:pointer;transition:.18s}
+.nav svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav.active{color:#31aaff;background:#06152a;border-color:#0e386b;box-shadow:0 0 20px #006dc333,inset 0 0 14px #07599a22}
+.nav:focus-visible{outline:1px solid var(--cyan)}
+main{flex:1;min-width:0;padding:44px 36px 70px}
+.page{display:none;max-width:680px;margin:0 auto;animation:appear .18s ease}
+.page.active{display:block}
+@keyframes appear{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* กล่องหัวข้อด้านบนมีขอบกั้น */
+.head{display:flex;align-items:center;gap:16px;margin:0 0 20px 0;padding:16px 20px;background:#040a16;border:1px solid #0d2544;border-radius:16px;box-shadow:inset 0 0 18px #06142888}
+.head-icon{width:52px;height:52px;border:1px solid #103a68;border-radius:13px;background:#051124;display:grid;place-items:center;color:#248edb;box-shadow:var(--glow);flex-shrink:0}
+.head-icon svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.head h1{font-size:20px;line-height:1.1;margin:0 0 5px;font-weight:800;letter-spacing:.5px}
+.head p{margin:0;color:#4b5e7d;font-size:13px;letter-spacing:.1px}
+
+/* รายการฟังก์ชันแยกเป็นกล่องมีขอบกั้นทีละอัน */
+.settings{display:flex;flex-direction:column;gap:12px}
+.setting{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 20px;background:#040a16;border:1px solid #0d2544;border-radius:15px;box-shadow:0 4px 12px rgba(0,0,0,0.25)}
+.setting strong{display:block;font-size:15px;font-weight:700;color:#e7eaf5;letter-spacing:.1px}
+.setting small{display:block;font-size:13px;color:#4b5b78;margin-top:5px;line-height:1.35}
+
+.switch{appearance:none;-webkit-appearance:none;width:58px;height:30px;flex:0 0 58px;border:1px solid #122847;border-radius:30px;background:#0d182b;position:relative;cursor:pointer;outline:none;transition:.2s;margin-right:2px}
+.switch:before{content:"";position:absolute;width:20px;height:20px;left:4px;top:4px;border-radius:50%;background:#536b8b;transition:.2s;box-shadow:0 0 6px #0008}
+.switch:checked{background:#0878c9;border-color:#159eff;box-shadow:0 0 13px #087bc966}
+.switch:checked:before{left:32px;background:#e8f8ff;box-shadow:0 0 9px #66d1ff}
+
+/* กล่อง FOV มีขอบกั้น */
+.rangebox{margin-top:14px;padding:18px 20px;background:#040a16;border:1px solid #0d2544;border-radius:15px}
+.rangehead{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700;color:#e7eaf5;margin-bottom:14px}
+.rangehead b{color:#168fdc;font-size:17px}
+.range{width:100%;height:8px;appearance:none;background:#075b9e;border-radius:8px;outline:none;box-shadow:0 0 7px #007acb55;cursor:pointer}
+.range::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border-radius:50%;background:#c7f4ff;box-shadow:0 0 12px #16aaff}
+.range::-moz-range-thumb{width:19px;height:19px;border:0;border-radius:50%;background:#c7f4ff;box-shadow:0 0 12px #16aaff}
+
+/* ปุ่มหน้า Injection จัดให้อยู่ตรงกลาง */
+.inject-list{display:flex;flex-direction:column;gap:12px}
+.inject-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;background:#040a16;border:1px solid #0d2544;border-radius:15px;color:#168fdf;padding:22px 20px;font-size:15px;font-weight:700;cursor:pointer;transition:.15s}
+.inject-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.inject-btn:active{border-color:#159fff;background:#07152b;color:#8bd8ff}
+
+/* กล่องสถานะการโหลดหน้า Injection */
+.inject-box{padding:20px;background:#040a16;border:1px solid #0d2544;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,0.25)}
+.inject-status{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:#eab308;margin-bottom:14px}
+.inject-status.done{color:#22c55e}
+.inject-logs{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.7;color:#c5d4ed;min-height:24px;margin-bottom:16px}
+.inject-log-line{opacity:0;transform:translateY(3px);animation:logIn .16s ease forwards}
+@keyframes logIn{to{opacity:1;transform:none}}
+.inject-progress-track{width:100%;height:7px;background:#09172c;border-radius:999px;overflow:hidden}
+.inject-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#087ed5,#38bdf8);border-radius:999px;transition:width .28s ease,background .28s ease;box-shadow:0 0 10px #087ed588}
+.inject-progress-fill.done{background:#22c55e;box-shadow:0 0 10px #22c55e77}
+.back-btn{width:100%;height:48px;margin-top:20px;border:1px solid #103a68;border-radius:11px;background:#061428;color:#e7efff;font-weight:700;font-size:14px;cursor:pointer;transition:.15s;display:none}
+.back-btn.show{display:block}
+.back-btn:active{border-color:#168edc;background:#0a2242}
+.hidden{display:none}
+
+/* กล่องหน้า Sensi มีขอบกั้น */
+.formarea{padding:20px;background:#040a16;border:1px solid #0d2544;border-radius:16px}
+.formlabel{font-size:13px;font-weight:700;letter-spacing:1px;color:#536582;margin:0 0 14px}
+.field{width:100%;background:#030710;border:1px solid #0d2544;border-radius:11px;color:#c5d4ed;padding:15px 16px;font-size:14px;outline:none;margin-bottom:12px}
+.field:focus{border-color:#1582cf}
+.field::placeholder{color:#465672}
+.generate{width:100%;height:50px;margin-top:8px;border:1px solid #103a68;border-radius:11px;background:#061428;color:#38a5f5;font-weight:800;letter-spacing:1px;font-size:14px;cursor:pointer;transition:.15s}
+.generate:active{border-color:#168edc;background:#0a2242;color:#8bd8ff}
+
+/* กล่องแสดงผลรายการความไว (Sensi Results) */
+.sensi-err{color:#f87171;font-size:13px;margin-top:14px}
+.sensi-results{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.sensi-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;background:#040a16;border:1px solid #0d2544;border-radius:15px;box-shadow:0 4px 12px rgba(0,0,0,0.25);opacity:0;transform:translateY(6px);animation:cardPop .22s ease forwards}
+@keyframes cardPop{to{opacity:1;transform:none}}
+.sensi-name{font-size:15px;font-weight:700;color:#e7eaf5;min-width:74px}
+.sensi-right{display:flex;align-items:center;gap:14px;flex:1;justify-content:flex-end}
+.sensi-track{width:100%;max-width:170px;height:7px;background:#09172c;border-radius:999px;overflow:hidden}
+.sensi-fill{height:100%;width:0%;background:linear-gradient(90deg,#087ed5,#159fff);border-radius:999px;box-shadow:0 0 8px #087ed588;transition:width .4s cubic-bezier(.22,1,.36,1)}
+.sensi-val{font-size:15px;font-weight:800;color:#168fdc;min-width:32px;text-align:right}
+
+@media(max-width:620px){
+  .shell{width:100%}
+  .rail{width:80px;flex-basis:80px;padding-top:38px;gap:13px}
+  .nav{width:52px;height:52px}
+  main{padding:38px 18px 60px}
+  .head{padding:14px 16px;margin-bottom:16px}
+  .setting{min-height:78px;padding:14px 16px}
+  .setting strong{font-size:14px}
+  .setting small{font-size:12px}
+  .head h1{font-size:18px}
+  .head p{font-size:12px}
+  .sensi-track{max-width:120px}
+}
+@media(max-width:380px){
+  .rail{width:66px;flex-basis:66px}
+  .nav{width:46px;height:46px}
+  main{padding-left:14px;padding-right:14px}
+  .setting{gap:10px;padding:12px 14px}
+  .setting strong{font-size:13px}
+  .setting small{font-size:11px}
+  .sensi-track{max-width:95px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="rail" aria-label="Main navigation">
+ <button class="nav active" aria-label="Aim" title="Aim" onclick="showPage('aim',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+ <button class="nav" aria-label="Energy" title="Energy" onclick="showPage('energy',this)"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13h6L10 22l9.5-12h-6z"/></svg></button>
+ <button class="nav" aria-label="Injection" title="Injection" onclick="showPage('injection',this)"><svg viewBox="0 0 24 24"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg></button>
+ <button class="nav" aria-label="Sensitivity" title="Sensitivity" onclick="showPage('sensi',this)"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h17M8 16v-5M13 16V7M18 16v-9"/></svg></button>
+</aside>
+<main>
+<section class="page active" id="aim">
+ <div class="head"><div class="head-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></div><div><h1>AIM</h1><p>Module Settings</p></div></div>
+ <div class="settings">
+  <div class="setting"><div><strong>Aimbot Legit</strong><small>Automatic aiming assistance</small></div><input class="switch" type="checkbox" aria-label="Aimbot Legit"></div>
+  <div class="setting"><div><strong>Aim Stabilizer</strong><small>Reduces camera shake</small></div><input class="switch" type="checkbox" aria-label="Aim Stabilizer"></div>
+  <div class="setting"><div><strong>Precision Lock</strong><small>Keeps aim precision consistent</small></div><input class="switch" type="checkbox" aria-label="Precision Lock"></div>
+  <div class="setting"><div><strong>No Recoil</strong><small>Recoil control training option</small></div><input class="switch" type="checkbox" aria-label="No Recoil"></div>
+  <div class="setting"><div><strong>Quantum HS</strong><small>Headshot practice module</small></div><input class="switch" type="checkbox" aria-label="Quantum HS"></div>
+ </div>
+ <div class="rangebox"><div class="rangehead"><span>FOV</span><b id="fovValue">0%</b></div><input class="range" id="fovSlider" type="range" min="0" max="360" value="0" oninput="updateFov(this.value)"></div>
+</section>
+<section class="page" id="energy">
+ <div class="head"><div class="head-icon"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13h6L10 22l9.5-12h-6z"/></svg></div><div><h1>ENERGY</h1><p>Module Settings</p></div></div>
+ <div class="settings">
+  <div class="setting"><div><strong>Optimization</strong><small>Improves overall system performance</small></div><input class="switch" type="checkbox" aria-label="Optimization"></div>
+  <div class="setting"><div><strong>Remove Input Lag</strong><small>Reduces input response delay</small></div><input class="switch" type="checkbox" aria-label="Remove Input Lag"></div>
+  <div class="setting"><div><strong>Deep Cleaning</strong><small>Temporary cache and files management</small></div><input class="switch" type="checkbox" aria-label="Deep Cleaning"></div>
+  <div class="setting"><div><strong>Ping 0 Delay</strong><small>Network latency information</small></div><input class="switch" type="checkbox" aria-label="Ping 0 Delay"></div>
+  <div class="setting"><div><strong>Wi-Fi Optimization</strong><small>Wireless connection settings</small></div><input class="switch" type="checkbox" aria-label="Wi-Fi Optimization"></div>
+  <div class="setting"><div><strong>Gesture Tracking</strong><small>Touch response practice option</small></div><input class="switch" type="checkbox" aria-label="Gesture Tracking"></div>
+ </div>
+</section>
+<section class="page" id="injection">
+ <div class="head"><div class="head-icon"><svg viewBox="0 0 24 24"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg></div><div><h1>INJECTION</h1><p>Module Settings</p></div></div>
+ <div class="inject-list" id="injectMenu">
+  <button class="inject-btn" type="button" onclick="runInject('Free Fire','com.dts.freefireth')"><svg viewBox="0 0 24 24"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg>Inject Free Fire</button>
+  <button class="inject-btn" type="button" onclick="runInject('Free Fire MAX','com.dts.freefiremax')"><svg viewBox="0 0 24 24"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg>Inject Free Fire MAX</button>
+ </div>
+ <div class="inject-box hidden" id="injectBox">
+  <div class="inject-status" id="injectStatus"><span id="statusIcon">⚠</span><span id="statusLabel">Injeção em andamento...</span></div>
+  <div class="inject-logs" id="injectLogs"></div>
+  <div class="inject-progress-track"><div class="inject-progress-fill" id="injectBar"></div></div>
+  <button class="back-btn" id="backBtn" type="button" onclick="resetInject()">Voltar</button>
+ </div>
+</section>
+<section class="page" id="sensi">
+ <div class="head"><div class="head-icon"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h17M8 16v-5M13 16V7M18 16v-9"/></svg></div><div><h1>SENSI</h1><p>Module Settings</p></div></div>
+ <div class="formarea">
+  <p class="formlabel">DEVICE:</p>
+  <input class="field" id="deviceModel" placeholder="Model (ex: Apple, Samsung)">
+  <input class="field" id="deviceVersion" placeholder="Brand/Version (ex: iPhone 11)">
+  <button class="generate" type="button" onclick="generateSensi()">GENERATE SENSI</button>
+  <div class="sensi-err hidden" id="sensiError"></div>
+ </div>
+ <div class="sensi-results hidden" id="sensiResults"></div>
+</section>
+</main>
+</div>
+<script>
+const injectSteps=[
+  "> bypass_check(sig)...",
+  "> inject_memory(addr)...",
+  "> patch_offset(0xBF)...",
+  "> hook_render()...",
+  "> enable_overlay()...",
+  "> sync_network()...",
+  "> finalize_inject()..."
+];
+
+let injectInterval=null;
+
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n===btn));
+}
+
+function updateFov(val){
+  const num=Number(val)||0;
+  document.getElementById('fovValue').textContent=num+'%';
+  const pct=(num/360)*100;
+  document.getElementById('fovSlider').style.background=
+    `linear-gradient(to right,#087ed5 0%,#159fff ${pct}%,#09172c ${pct}%,#09172c 100%)`;
+}
+
+function launchGameApp(packageName){
+  if(!packageName)return;
+  const intentUrl="intent://#Intent;scheme=freefire;package="+packageName+";end";
+  window.location.href=intentUrl;
+}
+
+function runInject(targetName,packageName){
+  clearInterval(injectInterval);
+  const menu=document.getElementById('injectMenu');
+  const box=document.getElementById('injectBox');
+  const status=document.getElementById('injectStatus');
+  const icon=document.getElementById('statusIcon');
+  const label=document.getElementById('statusLabel');
+  const logs=document.getElementById('injectLogs');
+  const bar=document.getElementById('injectBar');
+  const backBtn=document.getElementById('backBtn');
+
+  menu.classList.add('hidden');
+  box.classList.remove('hidden');
+  backBtn.classList.remove('show');
+  status.classList.remove('done');
+  bar.classList.remove('done');
+  icon.textContent='⚠';
+  label.textContent='Injeção em andamento...';
+  logs.innerHTML='';
+  bar.style.width='0%';
+
+  let stepIndex=0;
+  injectInterval=setInterval(()=>{
+    if(stepIndex<injectSteps.length){
+      const line=document.createElement('div');
+      line.className='inject-log-line';
+      line.textContent=injectSteps[stepIndex];
+      logs.appendChild(line);
+
+      stepIndex++;
+      const progress=Math.round((stepIndex/injectSteps.length)*100);
+      bar.style.width=progress+'%';
+    }else{
+      clearInterval(injectInterval);
+      status.classList.add('done');
+      bar.classList.add('done');
+      icon.textContent='✓';
+      label.textContent='Injeção finalizada.';
+      backBtn.classList.add('show');
+
+      launchGameApp(packageName);
+    }
+  },420);
+}
+
+function resetInject(){
+  clearInterval(injectInterval);
+  document.getElementById('injectBox').classList.add('hidden');
+  document.getElementById('injectMenu').classList.remove('hidden');
+  document.getElementById('injectLogs').innerHTML='';
+  document.getElementById('injectBar').style.width='0%';
+  document.getElementById('backBtn').classList.remove('show');
+}
+
+function randRange(min,max){
+  return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+function generateSensi(){
+  const model=document.getElementById('deviceModel').value.trim();
+  const version=document.getElementById('deviceVersion').value.trim();
+  const err=document.getElementById('sensiError');
+  const resultsBox=document.getElementById('sensiResults');
+
+  if(!model||!version){
+    err.textContent='Please enter both device model and brand/version.';
+    err.classList.remove('hidden');
+    resultsBox.classList.add('hidden');
+    return;
+  }
+
+  err.classList.add('hidden');
+
+  const stats=[
+    {label:'Geral',val:randRange(170,200)},
+    {label:'Reddot',val:randRange(120,200)},
+    {label:'2x',val:randRange(140,200)},
+    {label:'4x',val:randRange(130,200)},
+    {label:'AWM',val:90},
+    {label:'Turn',val:60}
+  ];
+
+  resultsBox.innerHTML='';
+  resultsBox.classList.remove('hidden');
+
+  stats.forEach((item,idx)=>{
+    const card=document.createElement('div');
+    card.className='sensi-card';
+    card.style.animationDelay=(idx*0.06)+'s';
+
+    const pct=Math.min(100,Math.round((item.val/200)*100));
+
+    card.innerHTML=`
+      <span class="sensi-name">${item.label}</span>
+      <div class="sensi-right">
+        <div class="sensi-track"><div class="sensi-fill" data-width="${pct}%"></div></div>
+        <span class="sensi-val">${item.val}</span>
+      </div>
+    `;
+    resultsBox.appendChild(card);
+
+    requestAnimationFrame(()=>{
+      setTimeout(()=>{
+        const fill=card.querySelector('.sensi-fill');
+        if(fill)fill.style.width=fill.dataset.width;
+      },40+(idx*60));
+    });
+  });
+}
+
+updateFov(0);
+</script>
+</body>
+   </html>
+   
